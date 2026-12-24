@@ -1,0 +1,51 @@
+<!doctype html>
+<html lang="fa" dir="rtl">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>مینی‌اپ اشتراک</title>
+<script src="https://telegram.org/js/telegram-web-app.js"></script>
+<style>
+@import url(https://fonts.googleapis.com/css2?family=Vazirmatn:wght@400;700&display=swap);
+:root{color-scheme:light;--bg:#eef4f3;--card:#fff;--ink:#10302f;--mute:#5c7573;--main:#0b6e69;--on:#fff;--sun:#f2b134}
+@media(prefers-color-scheme:dark){:root{color-scheme:dark;--bg:#0c1c1c;--card:#142b2a;--ink:#e6f3f1;--mute:#93b0ad;--main:#3cc2b5;--on:#062220}}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.8 Vazirmatn,Tahoma,sans-serif;padding:16px 16px calc(90px + env(safe-area-inset-bottom))}
+h2{font-size:18px;margin:20px 0 8px}
+.hero{background:var(--main);color:var(--on);border-radius:8px 8px 32px 32px;padding:20px}
+.hero b{display:block;font-size:34px}
+.row{display:flex;justify-content:space-between;align-items:center;gap:8px;background:var(--card);border-radius:12px;padding:14px;margin-bottom:8px}
+small{display:block;color:var(--mute)}
+button{font:inherit;border:0;border-radius:10px;padding:8px 14px;background:var(--main);color:var(--on);cursor:pointer}
+.hero button{background:var(--sun);color:#10302f;margin-top:8px}
+nav{position:fixed;bottom:0;left:0;right:0;display:flex;background:var(--card);padding:8px 8px calc(8px + env(safe-area-inset-bottom))}
+nav button{flex:1;background:none;color:var(--mute)}nav button.on{color:var(--main);font-weight:700}
+</style>
+</head>
+<body>
+<main id="view"></main>
+<nav></nav>
+<script>
+const tg=window.Telegram?.WebApp;tg?.ready();tg?.expand();
+// داده‌ی آزمایشی؛ بعداً از سرور خوانده می‌شود
+const s={name:tg?.initDataUnsafe?.user?.first_name||'دوست من',balance:200000,subs:[],invites:0,test:false};
+const plans=[['۱ ماهه، ۳۰ گیگ',90000,30],['۲ ماهه، ۶۰ گیگ',160000,60],['۳ ماهه، ۱۰۰ گیگ',240000,100]];
+const fa=n=>n.toLocaleString('fa-IR'),money=n=>fa(n)+' تومان';
+const say=m=>tg?.initData?tg.showAlert(m):(document.getElementById('msg').textContent=m);
+const row=(t,d,b='')=>`<div class="row"><div>${t}<small>${d}</small></div>${b}</div>`;
+const pages={
+home:['خانه',()=>`<div class="hero">موجودی کیف پول<b>${money(s.balance)}</b><button onclick="go('shop')">خرید اشتراک</button></div>
+<h2>سرویس‌ها</h2>${row('اکانت تست','۱ روز، ۱ گیگ',s.test?'دریافت شد':'<button onclick="trial()">دریافت</button>')}${row('پشتیبانی','پاسخ در تلگرام','<button onclick="support()">پیام</button>')}`],
+shop:['خرید',()=>'<h2>انتخاب پلن</h2>'+plans.map((p,i)=>row(p[0],money(p[1]),`<button onclick="buy(${i})">خرید</button>`)).join('')],
+subs:['سرویس‌ها',()=>'<h2>سرویس‌های من</h2>'+(s.subs.map(x=>row(x.t,fa(x.gb)+' گیگ باقی‌مانده')).join('')||row('هنوز سرویسی نداری','از بخش خرید یک پلن انتخاب کن'))],
+wallet:['کیف پول',()=>'<h2>کیف پول</h2>'+row('موجودی',money(s.balance))+row('افزایش موجودی','درگاه هنوز وصل نیست')],
+invite:['دعوت',()=>'<h2>دعوت دوستان</h2>'+row('دعوت‌شده‌ها',fa(s.invites),'<button onclick="share()">ارسال دعوت</button>')]};
+let cur='home';
+function go(p){cur=p;view.innerHTML=pages[p][1]()+'<small id="msg" role="status"></small>';
+document.querySelector('nav').innerHTML=Object.entries(pages).map(([k,v])=>`<button class="${k===p?'on':''}" onclick="go('${k}')">${v[0]}</button>`).join('')}
+function buy(i){const [t,price,gb]=plans[i];if(s.balance<price)return say('موجودی کافی نیست. اول کیف پول را شارژ کن.');s.balance-=price;s.subs.push({t,gb});go('subs');say('خرید آزمایشی انجام شد.')}
+function trial(){s.test=true;s.subs.push({t:'اکانت تست',gb:1});go('subs')}
+function support(){say('آیدی پشتیبانی هنوز تنظیم نشده.')}
+function share(){const u='https://t.me/share/url?url='+encodeURIComponent('https://t.me/YOUR_BOT');tg?.initData?tg.openTelegramLink(u):open(u)}
+go('home');
+</script>
+</body>
+</html>
